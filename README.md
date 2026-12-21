@@ -154,7 +154,7 @@ To add a passkey on another device later, set `SETUP_CODE` again, use `/setup`, 
 | Name | Kind | Description |
 |---|---|---|
 | `PUBLIC_URL` | var | Public base URL. OAuth issuer and resource. |
-| `QUESTION_MODEL` | var | LLM for Reverse HyDE questions (default `gpt-5.4-nano`). |
+| `QUESTION_MODEL` | var | LLM for Reverse HyDE questions (default `gpt-6-luna`). |
 | `REDIRECT_ALLOWLIST` | var | Extra comma-separated https origins that may receive OAuth codes. |
 | `OPENAI_API_KEY` | secret | Embeddings and question generation. |
 | `SETUP_CODE` | secret | Turns on `/setup` to add a passkey. Delete it after use. |
