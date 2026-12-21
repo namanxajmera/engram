@@ -1,5 +1,5 @@
 // `npm test`: starts `wrangler dev` with fresh local state, runs test/e2e-local.mjs against it, then stops it.
-// Needs no .dev.vars and no real OpenAI key: the e2e flow never calls OpenAI.
+// Needs no .dev.vars, no OpenAI key and no Cloudflare login: the e2e flow never calls OpenAI or Workers AI.
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,6 +14,8 @@ const dev = spawn(
   "npx",
   [
     "wrangler", "dev",
+    // No remote bindings, so the check runs without a Cloudflare login. It never calls Workers AI.
+    "--local",
     "--port", String(PORT),
     "--ip", "127.0.0.1",
     // Keeps the request host as localhost. Otherwise wrangler rewrites it to the production route.

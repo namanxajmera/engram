@@ -30,7 +30,9 @@ npm test   # runs the full OAuth, passkey and MCP flow against a local Worker. N
 
 ## Deploy
 
-Pushes to `main` deploy through Cloudflare Workers Builds. For a new setup:
+Cloudflare Workers Builds runs `npm test` on every branch push. A failing test blocks the PR from merging. Pushes to `main` run the tests again, then deploy. `npm test` needs no secrets, so it also runs in a cloud session.
+
+For a new setup:
 
 1. Run `npx wrangler kv namespace create OAUTH_KV` and put the id in `wrangler.jsonc`.
 2. Set `PUBLIC_URL` and `routes` in `wrangler.jsonc` to your domain.
