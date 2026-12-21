@@ -73,9 +73,10 @@ export class OwnerAuth extends DurableObject<Env> {
 
   saveChallenge(challenge: string, purpose: "register" | "authenticate", ttlMs = 5 * 60_000) {
     this.sql.exec("DELETE FROM challenges WHERE expires_at < ?", Date.now());
-    // Anyone can ask for a challenge, so cap the table: drop the oldest beyond 100.
+    // Anyone can ask for a challenge, so cap the table: drop the oldest beyond 1000. The cap is high so a
+    // flood that gets past the rate limit cannot push out the owner's challenge during a login.
     this.sql.exec(
-      "DELETE FROM challenges WHERE challenge NOT IN (SELECT challenge FROM challenges ORDER BY expires_at DESC LIMIT 99)",
+      "DELETE FROM challenges WHERE challenge NOT IN (SELECT challenge FROM challenges ORDER BY expires_at DESC LIMIT 999)",
     );
     this.sql.exec("INSERT INTO challenges (challenge, purpose, expires_at) VALUES (?, ?, ?)", challenge, purpose, Date.now() + ttlMs);
   }
