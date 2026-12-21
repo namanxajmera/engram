@@ -191,9 +191,10 @@ The Worker writes one JSON line per request to Workers Logs. Fields: `method`, `
 
 ```bash
 npm run typecheck   # tsc
-npm test            # unit tests
-node test/e2e-local.mjs http://localhost:8787 <SETUP_CODE from .dev.vars>   # full OAuth + passkey flow against npm run dev
+npm test            # starts wrangler dev with fresh state and runs the end-to-end check
 ```
+
+`npm test` drives the real Worker locally with a software passkey. It covers passkey setup, the redirect allowlist, PKCE, MCP tools, the web UI API, connected apps and revoke, and refresh token rotation. It needs no OpenAI key.
 
 ## Agent Behavior
 
