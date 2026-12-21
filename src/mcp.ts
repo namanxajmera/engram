@@ -1,4 +1,4 @@
-// MCP tools and resources. Names, arguments and JSON output match the Python server, so clients see no change.
+// MCP tools and resources.
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 

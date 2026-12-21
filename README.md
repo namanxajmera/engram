@@ -182,7 +182,7 @@ The Worker writes one JSON line per request to Workers Logs. Fields: `method`, `
 
 - TypeScript on Cloudflare Workers
 - `@cloudflare/workers-oauth-provider` (OAuth 2.1 server) and `@simplewebauthn/server` (passkeys)
-- MCP server via `agents` + `@modelcontextprotocol/server` (stateless Streamable HTTP)
+- MCP server via `@modelcontextprotocol/server` (stateless Streamable HTTP)
 - Durable Object SQLite + FTS5 (BM25), vectors as BLOBs
 - OpenAI `text-embedding-3-small` (1536-dim) and Workers AI `@cf/baai/bge-reranker-base`
 

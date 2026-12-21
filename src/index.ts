@@ -1,5 +1,5 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
-import { createMcpHandler } from "agents/mcp/server";
+import { createMcpHandler, hostHeaderValidationResponse } from "@modelcontextprotocol/server";
 
 import { handleAuthRoutes } from "./auth/routes";
 import { createMcpServer } from "./mcp";
@@ -15,14 +15,19 @@ const OAUTH_CLIENT_HOSTS = ["claude.ai", "claude.com", "chatgpt.com", "chat.open
 
 /** The MCP endpoint. The OAuth provider has already checked the access token. */
 const apiHandler = {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname !== "/mcp") return new Response("Not found", { status: 404 });
-    const host = new URL(env.PUBLIC_URL).hostname;
-    return createMcpHandler(() => createMcpServer(env), {
-      allowedHostnames: [host, "localhost", "127.0.0.1"],
-      allowedOriginHostnames: [host, "localhost", "127.0.0.1", ...OAUTH_CLIENT_HOSTS],
-    })(request, env, ctx);
+    const hosts = [new URL(env.PUBLIC_URL).hostname, "localhost", "127.0.0.1"];
+    // Host and Origin checks block DNS rebinding and calls from other websites' pages.
+    const badHost = hostHeaderValidationResponse(request, hosts);
+    if (badHost) return badHost;
+    const origin = request.headers.get("Origin");
+    const originHost = origin && URL.canParse(origin) ? new URL(origin).hostname : origin;
+    if (originHost && ![...hosts, ...OAUTH_CLIENT_HOSTS].includes(originHost)) {
+      return new Response("Forbidden origin", { status: 403 });
+    }
+    return createMcpHandler(() => createMcpServer(env)).fetch(request);
   },
 };
 

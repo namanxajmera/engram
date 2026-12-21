@@ -1,12 +1,3 @@
-__pycache__/
-*.pyc
-.env
-data/
-*.db
-.venv/
-.ruff_cache/
-
-# Claude Code
 .claude/
 backup/
 node_modules/
