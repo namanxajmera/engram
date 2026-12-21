@@ -51,6 +51,10 @@ To add a passkey on another device, set `SETUP_CODE` again and repeat steps 5 an
 | `OPENAI_API_KEY` | secret | Embeddings and questions |
 | `SETUP_CODE` | secret | Turns on `/setup`. Delete it after use. |
 
+## Security
+
+Only your passkey can approve a client, so only you can read or write memories. Anyone can register a client, but a client gets no access until you approve it. The auth endpoints allow 30 requests per minute per IP, and `robots.txt` blocks search engines.
+
 ## Logs
 
 Each request writes one JSON line to Workers Logs. It never logs memory content or tokens. Watch live with `npx wrangler tail engram`.
