@@ -2,57 +2,54 @@
 
 Personal memory service for AI tools. Stores facts about you and retrieves them when your AI needs context — across Claude Code, Cursor, Poke, Windsurf, or any MCP client.
 
-Built on [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) with hybrid search (BM25 + vector + Reverse HyDE), cross-encoder reranking, and temporal versioning.
+Built on [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) with hybrid search (BM25 + vector + Reverse HyDE), reranking, and temporal versioning. Runs on Cloudflare Workers.
 
 ## Prerequisites
 
-- **OpenAI API key** — used for embeddings (`text-embedding-3-small`) and question generation
-- **Python 3.12+** (for local dev) or **Docker**
-- **Railway account** (optional, for deployment)
+- **Cloudflare account** with a domain on Cloudflare
+- **OpenAI API key** for embeddings (`text-embedding-3-small`) and question generation
+- **Node.js 22+**
 
-## Quick Start
+## Local Development
 
 ```bash
 git clone https://github.com/namanxajmera/engram.git
 cd engram
-uv venv && uv pip install -r requirements.txt
-MEMORY_API_KEY=your-secret-key OPENAI_API_KEY=sk-... uvicorn src.server:app --reload
+npm install
+cp .dev.vars.example .dev.vars   # then put a real OPENAI_API_KEY in .dev.vars
+npm run dev -- --local-upstream localhost:8787
 ```
 
-The reranker model (~23MB) downloads automatically on first run.
+`--local-upstream` keeps the request host as `localhost`. Without it, wrangler rewrites the host to the production domain and OAuth discovery returns 404.
 
 ## Connect Your AI Tools
 
+Engram accepts only OAuth. A client needs only the URL `https://your-engram-url/mcp`. On the first connection the client opens Engram's approval page, and you approve with your passkey (Touch ID, Face ID or a password manager). The client then gets a 1-hour access token and a refresh token. The refresh token keeps working while the client uses it, and expires after 30 idle days.
+
+**claude.ai / ChatGPT:** Add a custom connector with the URL. Leave the client ID and secret empty.
+
 **Claude Code:**
 ```bash
-claude mcp add engram https://your-engram-url/mcp \
-  -t http -s user \
-  -H "Authorization: Bearer YOUR_API_KEY"
+claude mcp add engram https://your-engram-url/mcp -t http -s user
 ```
+Run `/mcp` in Claude Code and pick `engram` to log in.
 
-**Poke:**
-```bash
-npx poke@latest mcp add https://your-engram-url/mcp \
-  -n "Engram" \
-  -k "YOUR_API_KEY"
-```
+**Poke:** Add the URL as an MCP integration with no API key.
 
-**Any MCP client:** Point at your `/mcp` endpoint with a Bearer token in the Authorization header.
-
-**Web UI:** Visit `/ui` in your browser to browse all memories visually.
+**Any MCP client:** The client must support MCP OAuth: authorization code with PKCE (S256), plus dynamic client registration or a Client ID Metadata Document.
 
 ## How It Works
 
 ### Writes (add/update)
 
 ```
-Content → OpenAI embedding → Store in SQLite → Return immediately
-                                   ↓ (background)
+Content → OpenAI embedding → Store in Durable Object SQLite → Return immediately
+                                   ↓ (background, Durable Object alarm)
                             LLM generates 3-5 questions this fact answers
                             → Embed questions → Store for Reverse HyDE search
 ```
 
-Writes return in ~1-2s (just the content embedding). Question indexing happens async in the background.
+Writes return after one embedding call. Question indexing runs in a Durable Object alarm and retries 3 times.
 
 ### Reads (search)
 
@@ -62,11 +59,11 @@ Query → OpenAI embedding → 3 parallel searches:
                              ├─ BM25 keyword match (FTS5)
                              └─ Reverse HyDE (question embeddings)
                            → Reciprocal Rank Fusion
-                           → Cross-encoder reranking
+                           → Reranking (bge-reranker-base on Workers AI)
                            → Top results
 ```
 
-Repeated queries hit the embedding cache (1000 entries, 7-day TTL) and skip the OpenAI round-trip.
+Vectors are compared in the Durable Object's memory. A few thousand 1536-dim vectors take a few milliseconds.
 
 ## MCP Resources (passive context)
 
@@ -117,60 +114,85 @@ Engram includes a built-in memory viewer at `/ui`. Browse all your memories as c
 https://your-engram-url/ui
 ```
 
-- Enter your API key to connect (stored in browser localStorage)
+- Click **Log in**. The page runs the same OAuth login as other clients. Tokens are stored in browser localStorage.
 - Cards are color-coded by type: user, project, feedback, reference, general
 - Click type tabs or tag pills to filter; tag counts update to reflect active filters
 - Text search across content and tags
 
-The `/ui` page itself is public (static HTML with no data). All data requests require your Bearer token.
+The `/ui` page itself is public (static HTML with no data). All data requests require an OAuth access token.
 
 ## Deploy
 
-### Railway
+All commands run from the repo root.
 
-```bash
-railway init
-railway up
-```
+1. Create the KV namespace for OAuth grants, and put its id in `wrangler.jsonc`:
+   ```bash
+   npx wrangler kv namespace create OAUTH_KV
+   ```
+2. Set `PUBLIC_URL` and the `routes` pattern in `wrangler.jsonc` to your domain.
+3. Deploy. Wrangler creates the custom domain's DNS record:
+   ```bash
+   npx wrangler deploy
+   ```
+4. Set the secrets:
+   ```bash
+   npx wrangler secret put OPENAI_API_KEY
+   ```
+   ```bash
+   npx wrangler secret put SETUP_CODE
+   ```
+5. Open `https://your-engram-url/setup`, type the setup code, and create your passkey.
+6. Turn setup off:
+   ```bash
+   npx wrangler secret delete SETUP_CODE
+   ```
 
-Then in the Railway dashboard:
-1. Add a **persistent volume** mounted at `/data`
-2. Set environment variables: `MEMORY_API_KEY`, `OPENAI_API_KEY`
-3. Optionally set a custom domain
+To add a passkey on another device later, set `SETUP_CODE` again, use `/setup`, then delete it.
 
-### Docker
+### Config
 
-```bash
-docker build -t engram .
-docker run -p 8000:8000 \
-  -e MEMORY_API_KEY=your-secret-key \
-  -e OPENAI_API_KEY=sk-... \
-  -v engram-data:/data \
-  engram
-```
-
-### Env Vars
-
-| Variable | Required | Description |
+| Name | Kind | Description |
 |---|---|---|
-| `MEMORY_API_KEY` | Yes | Bearer token for auth. Unset = 503 (fail-closed). |
-| `OPENAI_API_KEY` | Yes | For embeddings and question generation. |
-| `ENGRAM_QUESTION_MODEL` | No | LLM for Reverse HyDE questions (default: `gpt-5.4-nano`). |
-| `PORT` | No | Server port (default: 8000). |
+| `PUBLIC_URL` | var | Public base URL. OAuth issuer and resource. |
+| `QUESTION_MODEL` | var | LLM for Reverse HyDE questions (default `gpt-5.4-nano`). |
+| `REDIRECT_ALLOWLIST` | var | Extra comma-separated https origins that may receive OAuth codes. |
+| `OPENAI_API_KEY` | secret | Embeddings and question generation. |
+| `SETUP_CODE` | secret | Turns on `/setup` to add a passkey. Delete it after use. |
+| `IMPORT_TOKEN` | secret | Turns on `/admin/*` for a one-time import. Delete it after use. |
+
+## Security
+
+The code is public. Every protection relies on secrets or keys, not on hidden code.
+
+- Only `/health`, `/ui`, the OAuth endpoints, `/.well-known/*` and the passkey pages are public. `/mcp` and `/api/*` need an OAuth access token. Every other path is 404.
+- You approve every new client with a passkey. A passkey cannot be phished or brute forced.
+- `/setup` works only while the `SETUP_CODE` secret exists. Wrong codes lock it for 15 minutes after 10 tries from any caller.
+- Authorization codes go only to allowlisted hosts: claude.ai, claude.com, chatgpt.com, chat.openai.com, poke.com, your own host, and loopback for local clients. A phishing client cannot receive a code.
+- PKCE (S256) is required. Codes are single use. Replaying a code revokes every token from that grant.
+- The approval page shows the client name and the exact host that gets the code. Deny any request you did not start.
+- `workers_dev` and preview URLs are off, so only the custom domain serves the Worker.
+
+## Logs
+
+The Worker writes one JSON line per request to Workers Logs. Fields: `method`, `path`, `status`, `ms`, `rpc` (MCP method and tool name), `client`, `grant`, `error` (the OAuth or auth failure reason). It never logs memory content or tokens.
+
+- Live: `npx wrangler tail engram`
+- History: Cloudflare dashboard, then Workers, then engram, then Logs. Filter on `event = request` and group by `rpc` or `client` to count usage.
 
 ## Stack
 
-- Python 3.12 / FastAPI / uvicorn
-- MCP SDK (Streamable HTTP transport)
-- SQLite + sqlite-vec (vector search) + FTS5 (BM25) + WAL mode
-- OpenAI `text-embedding-3-small` (1536-dim, ~$0.02/M tokens)
-- ONNX Runtime `ms-marco-MiniLM-L-6-v2` (local cross-encoder reranker, ~23MB)
+- TypeScript on Cloudflare Workers
+- `@cloudflare/workers-oauth-provider` (OAuth 2.1 server) and `@simplewebauthn/server` (passkeys)
+- MCP server via `agents` + `@modelcontextprotocol/server` (stateless Streamable HTTP)
+- Durable Object SQLite + FTS5 (BM25), vectors as BLOBs
+- OpenAI `text-embedding-3-small` (1536-dim) and Workers AI `@cf/baai/bge-reranker-base`
 
 ## Development
 
 ```bash
-uvx ruff check src/     # lint
-uvx ruff format src/    # format
+npm run typecheck   # tsc
+npm test            # unit tests
+node test/e2e-local.mjs http://localhost:8787 <SETUP_CODE from .dev.vars>   # full OAuth + passkey flow against npm run dev
 ```
 
 ## Agent Behavior
