@@ -1,7 +1,6 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "agents/mcp/server";
 
-import { handleAdminRoutes } from "./admin";
 import { handleAuthRoutes } from "./auth/routes";
 import { createMcpServer } from "./mcp";
 import { ownerAuth } from "./auth/owner";
@@ -27,7 +26,7 @@ const apiHandler = {
   },
 };
 
-/** Public routes: health, the web UI, the passkey login and the one-time import. Everything else is 404. */
+/** Public routes: health, the web UI, the passkey login and the web UI API. Everything else is 404. */
 const defaultHandler = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -40,7 +39,6 @@ const defaultHandler = {
     return (
       (await handleUiApi(request, env, ctx)) ??
       (await handleAuthRoutes(request, env)) ??
-      (await handleAdminRoutes(request, env)) ??
       new Response("Not found", { status: 404 })
     );
   },

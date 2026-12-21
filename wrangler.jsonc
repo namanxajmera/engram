@@ -19,7 +19,6 @@
   // Secrets, set with `npx wrangler secret put <NAME>`:
   //   OPENAI_API_KEY  embeddings and question generation
   //   SETUP_CODE      turns on /setup to add a passkey; delete it afterwards
-  //   IMPORT_TOKEN    turns on /admin/* for the one-time import; delete it afterwards
   "ai": { "binding": "AI" },
   "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "8817d12db57b49068f702d0fc03536f8" }],
   "durable_objects": {
