@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "engram",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-21",
+  // global_fetch_strictly_public: the OAuth library fetches client-supplied Client ID Metadata Document URLs.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "routes": [{ "pattern": "engram.namanajmera.com", "custom_domain": true }],
+  // Only the custom domain is served. No *.workers.dev or preview URL.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    "PUBLIC_URL": "https://engram.namanajmera.com",
+    "QUESTION_MODEL": "gpt-5.4-nano",
+    // Extra comma-separated https origins that may receive OAuth codes, on top of the defaults in src/auth/redirects.ts.
+    "REDIRECT_ALLOWLIST": ""
+  },
+  // Secrets, set with `npx wrangler secret put <NAME>`:
+  //   OPENAI_API_KEY  embeddings and question generation
+  //   SETUP_CODE      turns on /setup to add a passkey; delete it afterwards
+  //   IMPORT_TOKEN    turns on /admin/* for the one-time import; delete it afterwards
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "8817d12db57b49068f702d0fc03536f8" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "MEMORY_STORE", "class_name": "MemoryStore" },
+      { "name": "OWNER_AUTH", "class_name": "OwnerAuth" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MemoryStore", "OwnerAuth"] }],
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
+}

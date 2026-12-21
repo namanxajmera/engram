@@ -1,0 +1,4 @@
+PUBLIC_URL=http://localhost:8787
+OPENAI_API_KEY=sk-your-key
+SETUP_CODE=local-setup-code
+IMPORT_TOKEN=local-import-token

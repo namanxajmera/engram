@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>engram</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #222;
+    --text: #e0e0e0;
+    --dim: #666;
+    --pad: 24px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Login */
+  .login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    height: 100dvh;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 24px;
+  }
+  .login h1 { font-size: 20px; font-weight: 500; letter-spacing: -0.5px; }
+  .login input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 16px;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 320px;
+    font-size: 16px;
+    outline: none;
+  }
+  .login input:focus { border-color: #333; }
+  .login button {
+    background: #fff;
+    color: #000;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 500;
+    width: 100%;
+    max-width: 320px;
+  }
+  .login .error { color: #ef4444; font-size: 13px; }
+
+  /* Header */
+  header {
+    padding: 16px var(--pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+  header h1 { font-size: 16px; font-weight: 500; letter-spacing: -0.5px; }
+  .stats { font-size: 13px; color: var(--dim); }
+
+  /* Search */
+  .search-bar {
+    padding: 12px var(--pad);
+  }
+  .search-bar input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+  }
+  .search-bar input:focus { border-color: #333; }
+  .search-bar input::placeholder { color: var(--dim); }
+
+  /* Type tabs — horizontal scroll on mobile */
+  .type-tabs {
+    padding: 10px var(--pad);
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .type-tabs::-webkit-scrollbar { display: none; }
+  .type-tab {
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .type-tab:hover { color: var(--text); border-color: #333; }
+  .type-tab.active { border-color: var(--color); color: var(--color); }
+  .type-tab .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color);
+  }
+
+  /* Tags — horizontal scroll on mobile */
+  .tags-bar {
+    padding: 10px var(--pad);
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tags-bar::-webkit-scrollbar { display: none; }
+  .tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tag:hover { color: var(--text); border-color: #333; }
+  .tag.active { background: #fff; color: #000; border-color: #fff; }
+  .tag .count { margin-left: 4px; opacity: 0.5; }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--border);
+  }
+
+  /* Card */
+  .card {
+    background: var(--bg);
+    padding: 14px var(--pad);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: background 0.15s;
+  }
+  .card:hover { background: var(--surface); }
+  .card-type {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .card-content {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .card-meta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .card-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--dim);
+    cursor: pointer;
+  }
+  .card-tag:hover { color: var(--text); }
+  .card-date {
+    font-size: 10px;
+    color: var(--dim);
+    margin-left: auto;
+  }
+  .card-source {
+    font-size: 10px;
+    color: var(--dim);
+    opacity: 0.5;
+    cursor: pointer;
+  }
+  .card-source:hover { color: var(--text); opacity: 1; }
+  .card-source.active { color: var(--text); opacity: 1; text-decoration: underline; }
+  .card-id {
+    font-size: 10px;
+    color: var(--dim);
+    opacity: 0.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty {
+    padding: 80px 24px;
+    text-align: center;
+    color: var(--dim);
+    font-size: 14px;
+    grid-column: 1 / -1;
+    background: var(--bg);
+  }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    :root { --pad: 16px; }
+    .grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 15px; }
+    .stats { font-size: 12px; }
+  }
+  /* View switch */
+  .view-tabs { display: flex; gap: 4px; }
+  .view-tab {
+    background: none; border: 1px solid transparent; color: var(--dim);
+    padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer;
+  }
+  .view-tab.active { color: var(--text); border-color: var(--border); background: var(--surface); }
+
+  /* Connected apps */
+  .apps { padding: 16px var(--pad); display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
+  .apps-note { font-size: 13px; color: var(--dim); line-height: 1.5; }
+  .app-row {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; display: flex; align-items: center; gap: 16px;
+  }
+  .app-main { flex: 1; min-width: 0; }
+  .app-name { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .app-badge { font-size: 11px; color: #10b981; border: 1px solid #10b98155; border-radius: 4px; padding: 1px 6px; }
+  .app-meta { font-size: 12px; color: var(--dim); margin-top: 4px; line-height: 1.6; }
+  .app-meta code { color: #999; }
+  .revoke {
+    background: none; border: 1px solid #ef444466; color: #ef4444;
+    padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; flex-shrink: 0;
+  }
+  .revoke:hover { background: #ef444415; }
+</style>
+</head>
+<body>
+
+<div id="login" class="login">
+  <h1>engram</h1>
+  <button onclick="login()">Log in</button>
+  <div id="login-error" class="error"></div>
+</div>
+
+<div id="app" style="display:none">
+  <header>
+    <h1>engram</h1>
+    <div class="view-tabs">
+      <button class="view-tab active" id="tab-memories" onclick="showTab('memories')">Memories</button>
+      <button class="view-tab" id="tab-apps" onclick="showTab('apps')">Connected apps</button>
+    </div>
+    <span class="stats" id="stats"></span>
+  </header>
+
+  <div id="memories-view">
+    <div class="search-bar">
+      <input type="text" id="search" placeholder="Filter memories..." oninput="debouncedRender()" />
+    </div>
+    <div class="type-tabs" id="type-tabs"></div>
+    <div class="tags-bar" id="tags-bar"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="apps-view" class="apps" style="display:none"></div>
+</div>
+
+<script>
+const TYPE_COLORS = {
+  user: '#4a9eff',
+  project: '#a855f7',
+  feedback: '#f59e0b',
+  reference: '#10b981',
+  general: '#6b7280',
+};
+
+let memories = [];
+let activeType = null;
+let activeTag = null;
+let activeSource = null;
+let host = window.location.origin;
+const REDIRECT_URI = `${host}/ui`;
+const TOKENS = 'engram_tokens';  // localStorage: {client_id, access_token, refresh_token}
+const PENDING = 'engram_pending_login';  // sessionStorage: {client_id, verifier, state}
+
+function b64url(bytes) {
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function randomString() {
+  return b64url(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+function postForm(path, data) {
+  return fetch(`${host}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(data),
+  });
+}
+
+function saveTokens(client_id, t) {
+  const tokens = { client_id, access_token: t.access_token, refresh_token: t.refresh_token };
+  localStorage.setItem(TOKENS, JSON.stringify(tokens));
+  return tokens;
+}
+
+// OAuth authorization code flow with PKCE, same as any other MCP client.
+async function login() {
+  const err = document.getElementById('login-error');
+  err.textContent = '';
+  try {
+    const reg = await fetch(`${host}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        client_name: 'Engram Web UI',
+        redirect_uris: [REDIRECT_URI],
+        token_endpoint_auth_method: 'none',
+        grant_types: ['authorization_code', 'refresh_token'],
+        response_types: ['code'],
+      }),
+    });
+    if (!reg.ok) throw new Error(`Client registration failed (${reg.status})`);
+    const { client_id } = await reg.json();
+    const verifier = randomString();
+    const state = randomString();
+    const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    sessionStorage.setItem(PENDING, JSON.stringify({ client_id, verifier, state }));
+    const params = new URLSearchParams({
+      response_type: 'code', client_id, redirect_uri: REDIRECT_URI,
+      code_challenge: challenge, code_challenge_method: 'S256', state,
+    });
+    window.location.assign(`${host}/authorize?${params}`);
+  } catch (e) {
+    err.textContent = e.message;
+  }
+}
+
+async function finishLogin(params) {
+  const pending = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
+  sessionStorage.removeItem(PENDING);
+  history.replaceState(null, '', '/ui');
+  if (params.has('error')) throw new Error(params.get('error_description') || params.get('error'));
+  if (!pending || params.get('state') !== pending.state) throw new Error('Login state did not match. Log in again.');
+  const res = await postForm('/token', {
+    grant_type: 'authorization_code', client_id: pending.client_id, code: params.get('code'),
+    redirect_uri: REDIRECT_URI, code_verifier: pending.verifier,
+  });
+  if (!res.ok) throw new Error(`Login failed (${res.status})`);
+  saveTokens(pending.client_id, await res.json());
+}
+
+async function refreshTokens(tokens) {
+  const res = await postForm('/token', {
+    grant_type: 'refresh_token', client_id: tokens.client_id, refresh_token: tokens.refresh_token,
+  });
+  return res.ok ? saveTokens(tokens.client_id, await res.json()) : null;
+}
+
+// Calls the API with the access token and refreshes it once on 401. Returns null when a new login is needed.
+async function apiFetch(path, method = 'GET') {
+  let tokens = JSON.parse(localStorage.getItem(TOKENS) || 'null');
+  if (!tokens) return null;
+  const get = t => fetch(`${host}${path}`, { method, headers: { Authorization: `Bearer ${t.access_token}` } });
+  let res = await get(tokens);
+  if (res.status === 401) {
+    tokens = await refreshTokens(tokens);
+    res = tokens ? await get(tokens) : res;
+  }
+  if (res.status === 401) {
+    localStorage.removeItem(TOKENS);
+    return null;
+  }
+  return res;
+}
+
+function showView(view) {
+  document.getElementById('login').style.display = view === 'login' ? '' : 'none';
+  document.getElementById('app').style.display = view === 'app' ? '' : 'none';
+}
+
+async function load() {
+  try {
+    const res = await apiFetch('/api/memories');
+    if (!res) {
+      showView('login');
+      return;
+    }
+    if (!res.ok) throw new Error(`Error ${res.status}`);
+
+    memories = await res.json();
+    memories.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+    showView('app');
+    render();
+  } catch (e) {
+    document.getElementById('login-error').textContent = e.message;
+    showView('login');
+  }
+}
+
+(async () => {
+  localStorage.removeItem('engram_key');  // API key saved by the pre-OAuth UI
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('code') || params.has('error')) {
+    try {
+      await finishLogin(params);
+    } catch (e) {
+      document.getElementById('login-error').textContent = e.message;
+      return;
+    }
+  }
+  await load();
+})();
+
+function render() {
+  const search = document.getElementById('search').value.toLowerCase();
+
+  const tagBase = memories.filter(m => {
+    if (activeType && m.memory_type !== activeType) return false;
+    if (activeSource && m.source !== activeSource) return false;
+    if (search && !m.content.toLowerCase().includes(search) &&
+        !m.tags.some(t => t.includes(search))) return false;
+    return true;
+  });
+  const filtered = activeTag ? tagBase.filter(m => m.tags.includes(activeTag)) : tagBase;
+
+  document.getElementById('stats').textContent = `${filtered.length} / ${memories.length}`;
+
+  const types = {};
+  memories.forEach(m => types[m.memory_type] = (types[m.memory_type] || 0) + 1);
+  document.getElementById('type-tabs').innerHTML =
+    `<button class="type-tab ${!activeType ? 'active' : ''}" style="--color:#888" onclick="setType(null)">
+      <span class="dot"></span>All ${memories.length}
+    </button>` +
+    Object.entries(types)
+      .sort((a, b) => b[1] - a[1])
+      .map(([t, c]) =>
+        `<button class="type-tab ${activeType === t ? 'active' : ''}" style="--color:${TYPE_COLORS[t] || '#6b7280'}" onclick="setType(${jsArg(t)})">
+          <span class="dot"></span>${esc(t)} ${c}
+        </button>`
+      ).join('');
+
+  const filteredTagCounts = {};
+  tagBase.forEach(m => m.tags.forEach(t => filteredTagCounts[t] = (filteredTagCounts[t] || 0) + 1));
+  const sortedTags = Object.entries(filteredTagCounts).sort((a, b) => b[1] - a[1]).slice(0, 40);
+  document.getElementById('tags-bar').innerHTML = sortedTags.map(([t, c]) =>
+    `<span class="tag ${activeTag === t ? 'active' : ''}" onclick="setTag(${jsArg(t)})">${esc(t)}<span class="count">${c}</span></span>`
+  ).join('');
+
+  if (filtered.length === 0) {
+    document.getElementById('grid').innerHTML = '<div class="empty">No memories match</div>';
+    return;
+  }
+
+  document.getElementById('grid').innerHTML = filtered.map(m => `
+    <div class="card">
+      <div class="card-type" style="color:${TYPE_COLORS[m.memory_type] || '#6b7280'}">${esc(m.memory_type)}</div>
+      <div class="card-content">${esc(m.content)}</div>
+      <div class="card-meta">
+        <span class="card-id">#${esc(String(m.id))}</span>
+        ${m.tags.map(t => `<span class="card-tag" onclick="setTag(${jsArg(t)})">${esc(t)}</span>`).join('')}
+        <span class="card-source ${activeSource === m.source ? 'active' : ''}" onclick="setSource(${jsArg(m.source)})">${esc(m.source)}</span>
+        <span class="card-date">${esc(m.valid_at || '')}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showTab(tab) {
+  document.getElementById('memories-view').style.display = tab === 'memories' ? '' : 'none';
+  document.getElementById('apps-view').style.display = tab === 'apps' ? '' : 'none';
+  document.getElementById('tab-memories').classList.toggle('active', tab === 'memories');
+  document.getElementById('tab-apps').classList.toggle('active', tab === 'apps');
+  if (tab === 'apps') loadApps();
+  else render();
+}
+
+function ago(ms) {
+  if (!ms) return 'never';
+  const s = Math.round((Date.now() - ms) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return `${Math.round(s / 86400)} days ago`;
+}
+
+function day(ms) {
+  return ms ? new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+}
+
+async function loadApps() {
+  const view = document.getElementById('apps-view');
+  view.innerHTML = '<div class="apps-note">Loading...</div>';
+  const res = await apiFetch('/api/grants');
+  if (!res) { showView('login'); return; }
+  if (!res.ok) { view.innerHTML = `<div class="apps-note">Error ${res.status}</div>`; return; }
+  const grants = await res.json();
+  document.getElementById('stats').textContent = `${grants.length} connected`;
+  view.innerHTML =
+    `<div class="apps-note">Each row is one approval you gave with your passkey. Revoke removes its tokens at once.
+      Last used counts requests since this list started tracking.</div>` +
+    (grants.length ? grants.map(g => `
+      <div class="app-row">
+        <div class="app-main">
+          <div class="app-name">${esc(g.clientName || 'Unnamed client')}${g.isCurrent ? '<span class="app-badge">this browser</span>' : ''}</div>
+          <div class="app-meta">
+            Last used ${esc(ago(g.lastUsed))} · ${esc(String(g.requests))} requests · approved ${esc(day(g.createdAt))}<br>
+            Callback <code>${esc(g.redirectHost || 'unknown')}</code> · client <code>${esc(g.clientId)}</code>
+          </div>
+        </div>
+        <button class="revoke" onclick="revokeGrant(${jsArg(g.id)}, ${jsArg(g.clientName || 'this app')}, ${g.isCurrent})">Revoke</button>
+      </div>`).join('') : '<div class="apps-note">No connected apps.</div>');
+}
+
+async function revokeGrant(id, name, isCurrent) {
+  const note = isCurrent ? ' This logs out this browser.' : '';
+  if (!confirm(`Revoke access for ${name}?${note}`)) return;
+  const res = await apiFetch(`/api/grants/${encodeURIComponent(id)}`, 'DELETE');
+  if (isCurrent) { localStorage.removeItem(TOKENS); showView('login'); return; }
+  if (res && !res.ok) alert(`Revoke failed (${res.status})`);
+  loadApps();
+}
+
+let _debounceTimer;
+function debouncedRender() {
+  clearTimeout(_debounceTimer);
+  _debounceTimer = setTimeout(render, 150);
+}
+
+function setType(t) {
+  activeType = activeType === t ? null : t;
+  render();
+}
+
+function setTag(t) {
+  activeTag = activeTag === t ? null : t;
+  render();
+}
+
+function setSource(s) {
+  activeSource = activeSource === s ? null : s;
+  render();
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function escAttr(s) {
+  return s.replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// A JS string literal safe inside an onclick="..." attribute. The browser HTML-decodes the attribute
+// before running it, so HTML escaping alone lets a tag like  ');alert(1);('  break out of the quotes.
+// JSON.stringify escapes quotes and backslashes for JS, then escAttr escapes for HTML.
+function jsArg(s) {
+  return escAttr(JSON.stringify(String(s ?? '')));
+}
+</script>
+</body>
+</html>

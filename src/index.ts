@@ -1,0 +1,95 @@
+import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
+import { createMcpHandler } from "agents/mcp/server";
+
+import { handleAdminRoutes } from "./admin";
+import { handleAuthRoutes } from "./auth/routes";
+import { createMcpServer } from "./mcp";
+import { ownerAuth } from "./auth/owner";
+import { grantId, logRequest, rpcCalls } from "./requestLog";
+import { handleUiApi } from "./uiApi";
+import ui from "./ui/ui.html";
+
+export { OwnerAuth } from "./auth/owner";
+export { MemoryStore } from "./memory/store";
+
+const OAUTH_CLIENT_HOSTS = ["claude.ai", "claude.com", "chatgpt.com", "chat.openai.com", "poke.com"];
+
+/** The MCP endpoint. The OAuth provider has already checked the access token. */
+const apiHandler = {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname !== "/mcp") return new Response("Not found", { status: 404 });
+    const host = new URL(env.PUBLIC_URL).hostname;
+    return createMcpHandler(() => createMcpServer(env), {
+      allowedHostnames: [host, "localhost", "127.0.0.1"],
+      allowedOriginHostnames: [host, "localhost", "127.0.0.1", ...OAUTH_CLIENT_HOSTS],
+    })(request, env, ctx);
+  },
+};
+
+/** Public routes: health, the web UI, the passkey login and the one-time import. Everything else is 404. */
+const defaultHandler = {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/health") return Response.json({ status: "ok" });
+    if (request.method === "GET" && url.pathname === "/ui") {
+      return new Response(ui, {
+        headers: { "Content-Type": "text/html; charset=utf-8", "X-Frame-Options": "DENY", "Cache-Control": "no-store" },
+      });
+    }
+    return (
+      (await handleUiApi(request, env, ctx)) ??
+      (await handleAuthRoutes(request, env)) ??
+      (await handleAdminRoutes(request, env)) ??
+      new Response("Not found", { status: 404 })
+    );
+  },
+};
+
+let provider: OAuthProvider<Env> | null = null;
+
+function getProvider(env: Env): OAuthProvider<Env> {
+  provider ??= new OAuthProvider<Env>({
+    apiRoute: ["/mcp"],
+    apiHandler,
+    defaultHandler,
+    authorizeEndpoint: "/authorize",
+    tokenEndpoint: "/token",
+    clientRegistrationEndpoint: "/register",
+    clientIdMetadataDocumentEnabled: true,
+    accessTokenTTL: 60 * 60,
+    // A grant lives while the client keeps refreshing, and dies after 30 idle days.
+    refreshTokenTTL: 365 * 24 * 60 * 60,
+    refreshTokenIdleTTL: 30 * 24 * 60 * 60,
+    resourceMetadata: {
+      // The MCP URL itself. Clients such as Poke key their tokens by this resource.
+      resource: `${env.PUBLIC_URL}/mcp`,
+      authorization_servers: [env.PUBLIC_URL],
+      bearer_methods_supported: ["header"],
+      resource_name: "Engram",
+    },
+  });
+  return provider;
+}
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const startedAt = Date.now();
+    const isMcp = new URL(request.url).pathname === "/mcp";
+    const rpc = isMcp ? await rpcCalls(request) : undefined;
+    // Stateless Streamable HTTP offers no GET stream, so the MCP spec answer to GET is 405.
+    // Some clients (Poke) probe the transport with a GET that carries no token. A 401 there
+    // sends them back into the OAuth flow forever instead of on to POST.
+    const response =
+      isMcp && request.method === "GET" && !request.headers.has("Authorization")
+        ? new Response("Method not allowed. Use POST for Streamable HTTP.", { status: 405, headers: { Allow: "POST" } })
+        : await getProvider(env).fetch(request, env, ctx);
+    // The OAuth provider sets ctx.props after it validates the access token.
+    const props = (ctx as ExecutionContext & { props?: { clientId?: string; clientName?: string | null } }).props;
+    ctx.waitUntil(logRequest({ request, response, startedAt, rpc, props }));
+    // props exist only after the provider validated the token, so the grant id is trustworthy here.
+    const grant = props ? grantId(request) : undefined;
+    if (isMcp && grant) ctx.waitUntil(ownerAuth(env).touchGrant(grant));
+    return response;
+  },
+} satisfies ExportedHandler<Env>;
