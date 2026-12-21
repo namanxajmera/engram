@@ -12,7 +12,7 @@
   "observability": { "enabled": true },
   "vars": {
     "PUBLIC_URL": "https://engram.namanajmera.com",
-    "QUESTION_MODEL": "gpt-5.4-nano",
+    "QUESTION_MODEL": "gpt-6-luna",
     // Extra comma-separated https origins that may receive OAuth codes, on top of the defaults in src/auth/redirects.ts.
     "REDIRECT_ALLOWLIST": ""
   },

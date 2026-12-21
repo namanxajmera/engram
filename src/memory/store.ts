@@ -435,7 +435,11 @@ export class MemoryStore extends DurableObject<Env> {
         this.sql.exec("DELETE FROM question_queue WHERE memory_id = ? AND content_hash = ?", memoryId, contentHash);
       });
       this.questionVectors = null;
+      console.log(JSON.stringify({ event: "questions_indexed", memoryId, model: this.env.QUESTION_MODEL, count: questions.length }));
     } catch (error) {
+      console.warn(
+        JSON.stringify({ event: "questions_failed", memoryId, model: this.env.QUESTION_MODEL, attempt: attempts + 1, error: String(error).slice(0, 300) }),
+      );
       if (attempts + 1 >= QUESTION_MAX_ATTEMPTS) {
         console.error(`Question indexing failed for memory ${memoryId} after ${attempts + 1} attempts`, error);
         this.sql.exec("DELETE FROM question_queue WHERE memory_id = ? AND content_hash = ?", memoryId, contentHash);

@@ -41,11 +41,15 @@ export async function generateQuestions(
       { role: "user", content: `[${memoryType}] ${content}` },
     ],
     max_completion_tokens: 200,
-    temperature: 0.3,
+    // Reasoning models spend completion tokens on reasoning first. With effort "none" the whole
+    // 200-token budget goes to the questions. Reasoning models reject a custom temperature.
+    reasoning_effort: "none",
   });
-  const text = res.choices[0]?.message.content ?? "";
-  return text
+  const questions = (res.choices[0]?.message.content ?? "")
     .split("\n")
     .map((q) => q.trim())
     .filter(Boolean);
+  // An empty answer must fail, so the queue retries and logs it instead of storing no questions.
+  if (questions.length === 0) throw new Error(`${model} returned no questions`);
+  return questions;
 }
