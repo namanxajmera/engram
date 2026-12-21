@@ -6,13 +6,11 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "node test/run-e2e.mjs",
     "cf-typegen": "wrangler types"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.23.0",
     "typescript": "^7.1.2",
-    "vitest": "^4.1.12",
     "wrangler": "^4.176.1"
   },
   "dependencies": {

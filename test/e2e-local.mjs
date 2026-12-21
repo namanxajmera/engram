@@ -1,5 +1,5 @@
 // End-to-end check against `wrangler dev` with a software passkey.
-// Run: node test/e2e-local.mjs [baseUrl] [setupCode]
+// Run: npm test (starts wrangler dev for you), or node test/e2e-local.mjs <baseUrl> <setupCode> against a running server.
 // Covers: passkey setup, client registration, redirect allowlist, passkey approval, PKCE token exchange,
 // MCP initialize + tools/list + a tool call, the web UI API, and refresh token rotation.
 import { createHash, webcrypto as crypto } from "node:crypto";
