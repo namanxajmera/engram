@@ -11,6 +11,9 @@ import ui from "./ui/ui.html";
 export { OwnerAuth } from "./auth/owner";
 export { MemoryStore } from "./memory/store";
 
+/** Public endpoints that anyone can call before login. AUTH_LIMIT caps them per IP. */
+const AUTH_PATHS = ["/register", "/authorize", "/authorize/options", "/token", "/setup", "/setup/options", "/setup/verify"];
+
 const OAUTH_CLIENT_HOSTS = ["claude.ai", "claude.com", "chatgpt.com", "chat.openai.com", "poke.com"];
 
 /** The MCP endpoint. The OAuth provider has already checked the access token. */
@@ -78,7 +81,17 @@ function getProvider(env: Env): OAuthProvider<Env> {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const startedAt = Date.now();
-    const isMcp = new URL(request.url).pathname === "/mcp";
+    const { pathname } = new URL(request.url);
+    if (pathname === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n");
+    if (AUTH_PATHS.includes(pathname)) {
+      const { success } = await env.AUTH_LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") ?? "unknown" });
+      if (!success) {
+        const response = new Response("Too many requests. Try again in a minute.", { status: 429, headers: { "Retry-After": "60" } });
+        ctx.waitUntil(logRequest({ request, response, startedAt, rpc: undefined, props: undefined }));
+        return response;
+      }
+    }
+    const isMcp = pathname === "/mcp";
     const rpc = isMcp ? await rpcCalls(request) : undefined;
     // Stateless Streamable HTTP offers no GET stream, so the MCP spec answer to GET is 405.
     // Some clients (Poke) probe the transport with a GET that carries no token. A 401 there

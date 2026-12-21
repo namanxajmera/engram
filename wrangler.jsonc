@@ -20,6 +20,8 @@
   //   OPENAI_API_KEY  embeddings and question generation
   //   SETUP_CODE      turns on /setup to add a passkey; delete it afterwards
   "ai": { "binding": "AI" },
+  // Per-IP limit on the public auth endpoints. A real login uses about 5 requests.
+  "ratelimits": [{ "name": "AUTH_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
   "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "8817d12db57b49068f702d0fc03536f8" }],
   "durable_objects": {
     "bindings": [

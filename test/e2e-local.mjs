@@ -269,5 +269,12 @@ check("code is single use", reuse.status === 400);
 const afterReplay = await fetch(`${BASE}/api/memories`, { headers: { Authorization: `Bearer ${refreshed.body.access_token}` } });
 check("code replay revokes the grant's tokens", afterReplay.status === 401, `status ${afterReplay.status}`);
 
+// ── Public surface ─────────────────────────────────────────────────────────
+check("robots.txt blocks all crawlers", (await (await fetch(`${BASE}/robots.txt`)).text()).includes("Disallow: /"));
+// Runs last: it uses up this IP's auth budget for the minute.
+const statuses = [];
+for (let i = 0; i < 35; i++) statuses.push((await postJson("/register", { redirect_uris: [REDIRECT] })).status);
+check("auth endpoints rate limit one IP", statuses.includes(429), statuses.join(","));
+
 console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed");
 process.exit(failures ? 1 : 0);
