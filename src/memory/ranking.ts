@@ -1,8 +1,6 @@
-// Pure ranking helpers shared by the store and the tests.
+// Pure ranking helpers for the store.
 
-export const EMBEDDING_DIM = 1536;
-
-/** Quote every term so user text cannot inject FTS5 query syntax. Same rule as the Python version. */
+/** Quote every term so user text cannot inject FTS5 query syntax. */
 export function escapeFts(text: string): string {
   return text
     .split(/\s+/)

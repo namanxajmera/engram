@@ -38,7 +38,7 @@ export type Memory = {
 
 type Row = Record<string, SqlStorageValue>;
 
-/** Same shape as Python's datetime.now(UTC).isoformat(), so old and new rows sort together. */
+/** Ends in +00:00 like the rows imported from v1, so all timestamps sort together as strings. */
 function now(): string {
   return new Date().toISOString().replace("Z", "+00:00");
 }

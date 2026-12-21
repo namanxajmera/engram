@@ -223,6 +223,16 @@ const list = await rpc("tools/call", { name: "list_memories_tool", arguments: {}
 check("MCP list_memories_tool runs", list.status === 200 && !list.body?.result?.isError, JSON.stringify(list.body).slice(0, 160));
 const resources = await rpc("resources/list", {}, 4);
 check("MCP lists 3 resources", (resources.body?.result?.resources ?? []).length === 3);
+const withOrigin = (origin) =>
+  fetch(`${BASE}/mcp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...mcpHeaders, Origin: origin },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 5, method: "tools/list", params: {} }),
+  }).then((r) => r.status);
+check("MCP rejects a foreign Origin", (await withOrigin("https://evil.example")) === 403);
+check("MCP accepts a known client Origin", (await withOrigin("https://claude.ai")) === 200);
+// Poke probes the transport with a tokenless GET. It must get 405, not a 401 that restarts OAuth.
+check("tokenless GET /mcp returns 405", (await fetch(`${BASE}/mcp`)).status === 405);
 const api = await fetch(`${BASE}/api/memories`, { headers: auth });
 check("web UI API accepts the token", api.status === 200);
 const grants = await fetch(`${BASE}/api/grants`, { headers: auth }).then((r) => r.json());

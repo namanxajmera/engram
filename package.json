@@ -4,10 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
     "typecheck": "wrangler types >/dev/null && tsc --noEmit",
-    "test": "node test/run-e2e.mjs",
-    "cf-typegen": "wrangler types"
+    "test": "node test/run-e2e.mjs"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
@@ -17,15 +15,11 @@
     "@cloudflare/workers-oauth-provider": "^1.5.0",
     "@modelcontextprotocol/server": "^2.4.0",
     "@simplewebauthn/server": "^14.2.1",
-    "agents": "^0.37.1",
     "zod": "^4.6.7"
   },
   "allowScripts": {
-    "workerd@1.20260815.1": true,
     "workerd@1.20261217.1": true,
-    "esbuild@0.28.1": true,
     "esbuild@0.28.2": true,
-    "sharp@0.35.2": true,
     "sharp@0.35.5": true
   }
 }

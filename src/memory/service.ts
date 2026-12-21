@@ -1,4 +1,4 @@
-// Memory operations shared by the MCP tools and the web UI API. Validation matches the Python version.
+// Memory operations shared by the MCP tools and the web UI API.
 import { embed } from "./openai";
 import { MAX_CONTENT_LENGTH, MAX_LIMIT, MAX_SOURCE_LENGTH, type Memory, VALID_MEMORY_TYPES } from "./store";
 
