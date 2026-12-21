@@ -10,6 +10,7 @@ Use the URL `https://your-engram-url/mcp`. There is no API key. The client opens
 
 - **Claude Code:** `claude mcp add engram https://your-engram-url/mcp -t http -s user`, then run `/mcp` to log in.
 - **claude.ai, ChatGPT, Poke:** add the URL as a custom connector. Leave the client ID and secret empty.
+- **Cursor:** add `"engram": { "url": "https://your-engram-url/mcp" }` under `mcpServers` in `~/.cursor/mcp.json`.
 
 The web UI at `/ui` shows your memories and the connected apps. You can revoke an app there.
 
