@@ -1,4 +1,4 @@
-// The web UI's API: memories, tags, and the apps connected through OAuth.
+// The web UI's API: memories and the apps connected through OAuth.
 // It sits outside the OAuth provider's apiRoute so the OAuth resource can be the /mcp URL, which MCP
 // clients expect. unwrapToken rejects unknown, revoked and expired tokens.
 import { ownerAuth } from "./auth/owner";
@@ -58,9 +58,6 @@ export async function handleUiApi(request: Request, env: Env, ctx: ExecutionCont
 
   if (request.method === "GET" && url.pathname === "/api/memories") {
     return Response.json(await memoryStore(env).list({ limit: null }));
-  }
-  if (request.method === "GET" && url.pathname === "/api/tags") {
-    return Response.json(await memoryStore(env).tagCounts());
   }
   if (request.method === "GET" && url.pathname === "/api/grants") {
     return Response.json(await listGrants(env, summary.grantId));

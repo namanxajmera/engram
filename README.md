@@ -158,7 +158,6 @@ To add a passkey on another device later, set `SETUP_CODE` again, use `/setup`, 
 | `REDIRECT_ALLOWLIST` | var | Extra comma-separated https origins that may receive OAuth codes. |
 | `OPENAI_API_KEY` | secret | Embeddings and question generation. |
 | `SETUP_CODE` | secret | Turns on `/setup` to add a passkey. Delete it after use. |
-| `IMPORT_TOKEN` | secret | Turns on `/admin/*` for a one-time import. Delete it after use. |
 
 ## Security
 

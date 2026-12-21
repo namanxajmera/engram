@@ -166,26 +166,6 @@ export class MemoryStore extends DurableObject<Env> {
     return result;
   }
 
-  tagCounts(): Record<string, number> {
-    const rows = this.sql
-      .exec(
-        `SELECT j.value AS tag, COUNT(*) AS cnt FROM memories, json_each(memories.tags) AS j
-         WHERE deleted_at IS NULL GROUP BY j.value`,
-      )
-      .toArray();
-    return Object.fromEntries(rows.map((r) => [r.tag as string, r.cnt as number]));
-  }
-
-  stats(): { memories: number; withEmbedding: number; questions: number; queued: number } {
-    const one = (q: string) => this.sql.exec(q).one().n as number;
-    return {
-      memories: one("SELECT COUNT(*) AS n FROM memories WHERE deleted_at IS NULL"),
-      withEmbedding: one("SELECT COUNT(*) AS n FROM memories WHERE deleted_at IS NULL AND embedding IS NOT NULL"),
-      questions: one("SELECT COUNT(*) AS n FROM memory_questions"),
-      queued: one("SELECT COUNT(*) AS n FROM question_queue"),
-    };
-  }
-
   async findDuplicate(content: string): Promise<number | null> {
     const hash = await sha256(content);
     const rows = this.sql
@@ -340,43 +320,6 @@ export class MemoryStore extends DurableObject<Env> {
     }
     const rows = new Map(this.sql.exec(sql, ...params).toArray().map((r) => [r.id as number, r]));
     return ranked.filter((r) => rows.has(r.id)).map((r) => ({ memory: toMemory(rows.get(r.id)!), score: r.score }));
-  }
-
-  // ── Import from the Railway export ──────────────────────────────────────
-
-  /** Inserts memories with their original ids, so ids that agents already know stay valid. */
-  async importBatch(items: { memory: Memory; embedding: number[] }[]): Promise<{ inserted: number; skipped: number }> {
-    let inserted = 0;
-    let skipped = 0;
-    for (const { memory: m, embedding } of items) {
-      const hash = await sha256(m.content);
-      const exists = this.sql.exec("SELECT 1 FROM memories WHERE id = ? OR content_hash = ?", m.id, hash).toArray();
-      if (exists.length) {
-        skipped++;
-        continue;
-      }
-      this.sql.exec(
-        `INSERT INTO memories (id, content_hash, content, tags, memory_type, metadata, source, valid_at, invalid_at,
-                               created_at, updated_at, embedding)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        m.id,
-        hash,
-        m.content,
-        JSON.stringify(m.tags ?? []),
-        m.memory_type,
-        JSON.stringify(m.history?.length ? { history: m.history } : {}),
-        m.source,
-        m.valid_at,
-        m.invalid_at,
-        m.created_at,
-        m.updated_at,
-        toBlob(embedding),
-      );
-      await this.enqueueQuestions(m.id, hash);
-      inserted++;
-    }
-    this.memoryVectors = null;
-    return { inserted, skipped };
   }
 
   // ── Background question indexing ────────────────────────────────────────
