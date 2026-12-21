@@ -8,3 +8,7 @@ data/
 
 # Claude Code
 .claude/
+backup/
+node_modules/
+.wrangler/
+.dev.vars
