@@ -10,6 +10,38 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
 };
 
+/** Colors and controls for every page, the web UI included. Dark mode follows the device setting. */
+export const TOKENS = `
+:root{--bg:#f6f6f4;--panel:#fff;--text:#1c1c1a;--muted:#6b6a64;--line:#e9e8e4;--hover:#f0f0ec;--select:#e6e5e0;--link:#1d5fbf;
+  --danger:#b42318;--radius:6px;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#151514;--panel:#1b1b1a;--text:#ebebe8;--muted:#9b9a92;--line:#2b2b29;--hover:#242422;
+  --select:#30302d;--link:#8db4f5;--danger:#f08a80}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--panel);color:var(--text);font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:5px 12px}
+button{cursor:pointer;font-weight:500}
+button:hover{background:var(--hover)}
+button.primary,button.primary:hover{background:var(--text);border-color:var(--text);color:var(--panel)}
+button.danger{color:var(--danger)}
+:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+small{color:var(--muted);font-size:12px}`;
+
+const CARD = `
+body{display:grid;place-items:center;min-height:100dvh;padding:24px;background:var(--bg);font-size:14px}
+main{width:100%;max-width:352px;overflow-wrap:anywhere}
+h1{margin:0 0 12px;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+p{margin:0 0 12px;color:var(--muted)}
+p b{color:var(--text);font-weight:500}
+label{display:block;margin:20px 0 6px;font-weight:500}
+input,button{width:100%;height:38px}
+input{font-size:16px}
+button{margin-top:12px}
+#status{margin:12px 0 0}
+#status:empty{display:none}
+.err{color:var(--danger)}
+.ok{color:var(--text)}`;
+
 export function esc(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -21,19 +53,9 @@ export function esc(value: string): string {
 
 export function page(title: string, body: string, status = 200): Response {
   const html = `<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engram · ${esc(title)}</title>
-<style>
-body{font-family:system-ui,sans-serif;background:#0f0f10;color:#e8e8e8;display:flex;justify-content:center;padding-top:12vh;margin:0}
-main{width:min(420px,90vw)}
-h1{font-size:1.3rem}
-.box{background:#1a1a1c;border:1px solid #2c2c30;border-radius:10px;padding:1rem;margin:1rem 0}
-.host{font-family:ui-monospace,monospace;color:#f5c26b;word-break:break-all}
-input{width:100%;box-sizing:border-box;padding:.6rem;border-radius:6px;border:1px solid #3a3a40;background:#0f0f10;color:#e8e8e8;font-size:1rem}
-button{margin-top:.8rem;width:100%;padding:.6rem;border:0;border-radius:6px;background:#e8e8e8;color:#0f0f10;font-size:1rem;cursor:pointer}
-.err{color:#ff7b7b}
-.ok{color:#7bd88f}
-</style></head><body><main>
+<style>${TOKENS}${CARD}</style></head><body><main>
 <h1>${esc(title)}</h1>
 ${body}
 </main></body></html>`;
@@ -41,7 +63,7 @@ ${body}
 }
 
 export function message(title: string, text: string, status = 400): Response {
-  return page(title, `<p class="err">${esc(text)}</p>`, status);
+  return page(title, `<p>${esc(text)}</p>`, status);
 }
 
 // Base64url helpers and WebAuthn JSON conversion, written out so the page needs no external script.
@@ -65,11 +87,11 @@ function show(text, ok) {
 export function authorizePage(clientName: string, redirectHost: string): Response {
   return page(
     "Authorize access",
-    `<div class="box"><b>${esc(clientName)}</b> wants full read and write access to your memories.
-<p>After you approve, you return to:<br><span class="host">${esc(redirectHost)}</span></p>
-<p>Deny this if you did not start this connection yourself.</p></div>
-<p id="status"></p>
-<button id="approve">Approve with passkey</button>
+    `<p><b>${esc(clientName)}</b> wants full read and write access to your memories.</p>
+<p>After you approve, you return to <b>${esc(redirectHost)}</b>.</p>
+<p>Deny this if you did not start this connection yourself. To deny it, close this page.</p>
+<button class="primary" id="approve">Approve with passkey</button>
+<p id="status" role="alert"></p>
 <script>${WEBAUTHN_JS}
 document.getElementById('approve').onclick = async () => {
   try {
@@ -104,10 +126,11 @@ document.getElementById('approve').onclick = async () => {
 export function setupPage(): Response {
   return page(
     "Set up your passkey",
-    `<div class="box">Type the one-time setup code. Then create a passkey with Touch ID, Face ID or your password manager.</div>
-<input id="code" type="password" placeholder="Setup code" autocomplete="off" autofocus>
-<button id="create">Create passkey</button>
-<p id="status"></p>
+    `<p>Type the one-time setup code. Then create a passkey with Touch ID, Face ID or your password manager.</p>
+<label for="code">Setup code</label>
+<input id="code" type="password" autocomplete="off" autofocus>
+<button class="primary" id="create">Create passkey</button>
+<p id="status" role="alert"></p>
 <script>${WEBAUTHN_JS}
 document.getElementById('create').onclick = async () => {
   try {
