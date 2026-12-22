@@ -5,308 +5,113 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>engram</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+/*TOKENS*/
+button.quiet{border:0;background:none;color:var(--muted);padding:4px 6px}
+button.quiet:hover{color:var(--text)}
 
-  :root {
-    --bg: #0a0a0a;
-    --surface: #141414;
-    --border: #222;
-    --text: #e0e0e0;
-    --dim: #666;
-    --pad: 24px;
-  }
+/* Login */
+#login{display:grid;place-content:center;justify-items:start;min-height:100dvh;padding:24px;background:var(--bg);font-size:14px}
+#login h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+#login p{margin:4px 0 20px;color:var(--muted)}
+#login button{height:38px;padding:0 16px}
+#login-error{max-width:320px;margin-top:12px;color:var(--danger)}
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    min-height: 100dvh;
-    -webkit-text-size-adjust: 100%;
-  }
+/* Layout */
+#app{display:grid;grid-template-columns:224px minmax(0,1fr);height:100dvh}
+main{overflow-y:auto;overscroll-behavior:contain}
+.column{max-width:720px;margin:0 auto;padding:0 32px 64px}
 
-  /* Login */
-  .login {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    height: 100dvh;
-    flex-direction: column;
-    gap: 16px;
-    padding: 0 24px;
-  }
-  .login h1 { font-size: 20px; font-weight: 500; letter-spacing: -0.5px; }
-  .login input {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 12px 16px;
-    border-radius: 8px;
-    width: 100%;
-    max-width: 320px;
-    font-size: 16px;
-    outline: none;
-  }
-  .login input:focus { border-color: #333; }
-  .login button {
-    background: #fff;
-    color: #000;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-size: 14px;
-    cursor: pointer;
-    font-weight: 500;
-    width: 100%;
-    max-width: 320px;
-  }
-  .login .error { color: #ef4444; font-size: 13px; }
+/* Sidebar */
+nav{overflow-y:auto;overscroll-behavior:contain;padding:14px 8px 24px;background:var(--bg);border-right:1px solid var(--line)}
+nav h2{margin:20px 8px 4px;color:var(--muted);font-size:12px;font-weight:500}
+nav button{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;padding:3px 8px;border:0;background:none;font-weight:400;text-align:left}
+nav button:hover{background:var(--hover)}
+nav button[aria-pressed=true],nav button[aria-current=page]{background:var(--select)}
+nav button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav button small{margin-left:auto;font-variant-numeric:tabular-nums}
 
-  /* Header */
-  header {
-    padding: 16px var(--pad);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    background: var(--bg);
-    z-index: 10;
-  }
-  header h1 { font-size: 16px; font-weight: 500; letter-spacing: -0.5px; }
-  .stats { font-size: 13px; color: var(--dim); }
+/* Memories */
+.top{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:14px 0 10px;background:var(--panel)}
+.top h1{margin:0;font-size:15px;line-height:30px;font-weight:600}
+#menu,#shade{display:none}
+#search{flex:1;min-width:0;height:32px;padding:0 10px;border-color:transparent;background:var(--hover)}
+#search::placeholder{color:var(--muted);opacity:1}
+#summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;min-height:28px;color:var(--muted)}
+.month{margin:20px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:500}
+.memory{padding:14px 0;border-bottom:1px solid var(--line)}
+.memory p{margin:0;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:6px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.meta button{padding:0;border:0;border-radius:2px;background:none;color:inherit;font-weight:400;text-align:left}
+.meta button:hover{color:var(--text);text-decoration:underline;text-underline-offset:2px}
+.meta button[aria-pressed=true]{color:var(--text);font-weight:500}
+.meta .date{margin-left:auto;font-variant-numeric:tabular-nums}
+.empty{padding:56px 0;color:var(--muted);text-align:center}
 
-  /* Search */
-  .search-bar {
-    padding: 12px var(--pad);
-  }
-  .search-bar input {
-    width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 16px;
-    outline: none;
-  }
-  .search-bar input:focus { border-color: #333; }
-  .search-bar input::placeholder { color: var(--dim); }
+/* Connected apps */
+.note{max-width:560px;margin:0 0 16px;color:var(--muted)}
+.app{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.app:last-child{border-bottom:1px solid var(--line)}
+.app>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.app b{font-size:15px;font-weight:500}
+.app b small{margin-left:6px;font-weight:400}
+.app p{margin:2px 0 0;color:var(--muted);font-size:12px}
 
-  /* Type tabs — horizontal scroll on mobile */
-  .type-tabs {
-    padding: 10px var(--pad);
-    display: flex;
-    gap: 8px;
-    border-bottom: 1px solid var(--border);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .type-tabs::-webkit-scrollbar { display: none; }
-  .type-tab {
-    font-size: 12px;
-    padding: 6px 14px;
-    border-radius: 6px;
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--dim);
-    cursor: pointer;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .type-tab:hover { color: var(--text); border-color: #333; }
-  .type-tab.active { border-color: var(--color); color: var(--color); }
-  .type-tab .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--color);
-  }
-
-  /* Tags — horizontal scroll on mobile */
-  .tags-bar {
-    padding: 10px var(--pad);
-    display: flex;
-    gap: 6px;
-    border-bottom: 1px solid var(--border);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .tags-bar::-webkit-scrollbar { display: none; }
-  .tag {
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--dim);
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .tag:hover { color: var(--text); border-color: #333; }
-  .tag.active { background: #fff; color: #000; border-color: #fff; }
-  .tag .count { margin-left: 4px; opacity: 0.5; }
-
-  /* Grid */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1px;
-    background: var(--border);
-  }
-
-  /* Card */
-  .card {
-    background: var(--bg);
-    padding: 14px var(--pad);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    transition: background 0.15s;
-  }
-  .card:hover { background: var(--surface); }
-  .card-type {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 600;
-  }
-  .card-content {
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--text);
-  }
-  .card-meta {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  .card-tag {
-    font-size: 10px;
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--dim);
-    cursor: pointer;
-  }
-  .card-tag:hover { color: var(--text); }
-  .card-date {
-    font-size: 10px;
-    color: var(--dim);
-    margin-left: auto;
-  }
-  .card-source {
-    font-size: 10px;
-    color: var(--dim);
-    opacity: 0.5;
-    cursor: pointer;
-  }
-  .card-source:hover { color: var(--text); opacity: 1; }
-  .card-source.active { color: var(--text); opacity: 1; text-decoration: underline; }
-  .card-id {
-    font-size: 10px;
-    color: var(--dim);
-    opacity: 0.5;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .empty {
-    padding: 80px 24px;
-    text-align: center;
-    color: var(--dim);
-    font-size: 14px;
-    grid-column: 1 / -1;
-    background: var(--bg);
-  }
-
-  /* Mobile */
-  @media (max-width: 480px) {
-    :root { --pad: 16px; }
-    .grid { grid-template-columns: 1fr; }
-    header h1 { font-size: 15px; }
-    .stats { font-size: 12px; }
-  }
-  /* View switch */
-  .view-tabs { display: flex; gap: 4px; }
-  .view-tab {
-    background: none; border: 1px solid transparent; color: var(--dim);
-    padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer;
-  }
-  .view-tab.active { color: var(--text); border-color: var(--border); background: var(--surface); }
-
-  /* Connected apps */
-  .apps { padding: 16px var(--pad); display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
-  .apps-note { font-size: 13px; color: var(--dim); line-height: 1.5; }
-  .app-row {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 14px 16px; display: flex; align-items: center; gap: 16px;
-  }
-  .app-main { flex: 1; min-width: 0; }
-  .app-name { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
-  .app-badge { font-size: 11px; color: #10b981; border: 1px solid #10b98155; border-radius: 4px; padding: 1px 6px; }
-  .app-meta { font-size: 12px; color: var(--dim); margin-top: 4px; line-height: 1.6; }
-  .app-meta code { color: #999; }
-  .revoke {
-    background: none; border: 1px solid #ef444466; color: #ef4444;
-    padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; flex-shrink: 0;
-  }
-  .revoke:hover { background: #ef444415; }
+@media (max-width:760px){
+  #app{grid-template-columns:minmax(0,1fr)}
+  .column{padding:0 16px 48px}
+  nav{position:fixed;inset:0 25% 0 0;z-index:3;visibility:hidden;transform:translateX(-100%);transition:transform .16s ease-out,visibility .16s}
+  nav button{min-height:38px}
+  .menu nav{visibility:visible;transform:none}
+  .menu #shade{display:block;position:fixed;inset:0;z-index:2;background:rgb(0 0 0/.35)}
+  #menu{display:block;margin-left:-6px;color:var(--text)}
+  #search{height:38px;font-size:16px}
+  .meta{row-gap:4px}
+  .meta .date{order:-1;margin:0}
+}
+@media (prefers-reduced-motion:reduce){nav{transition:none!important}}
 </style>
 </head>
 <body>
 
-<div id="login" class="login">
+<div id="login" hidden>
   <h1>engram</h1>
-  <button onclick="login()">Log in</button>
-  <div id="login-error" class="error"></div>
+  <p>Your memory, shared by your AI tools.</p>
+  <button class="primary" onclick="login()">Log in with passkey</button>
+  <div id="login-error" role="alert"></div>
 </div>
 
-<div id="app" style="display:none">
-  <header>
-    <h1>engram</h1>
-    <div class="view-tabs">
-      <button class="view-tab active" id="tab-memories" onclick="showTab('memories')">Memories</button>
-      <button class="view-tab" id="tab-apps" onclick="showTab('apps')">Connected apps</button>
+<div id="app" hidden>
+  <nav id="nav" aria-label="Views and filters"></nav>
+  <div id="shade"></div>
+  <main>
+    <div class="column">
+      <div class="top">
+        <button class="quiet" id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
+        <h1 id="apps-title" hidden>Connected apps</h1>
+        <input type="search" id="search" placeholder="Search memories" aria-label="Search memories" autocomplete="off">
+      </div>
+      <div id="memories-view">
+        <div id="summary"></div>
+        <div id="list"></div>
+      </div>
+      <div id="apps-view" hidden></div>
     </div>
-    <span class="stats" id="stats"></span>
-  </header>
-
-  <div id="memories-view">
-    <div class="search-bar">
-      <input type="text" id="search" placeholder="Filter memories..." oninput="debouncedRender()" />
-    </div>
-    <div class="type-tabs" id="type-tabs"></div>
-    <div class="tags-bar" id="tags-bar"></div>
-    <div class="grid" id="grid"></div>
-  </div>
-
-  <div id="apps-view" class="apps" style="display:none"></div>
+  </main>
 </div>
 
 <script>
-const TYPE_COLORS = {
-  user: '#4a9eff',
-  project: '#a855f7',
-  feedback: '#f59e0b',
-  reference: '#10b981',
-  general: '#6b7280',
-};
+const $ = id => document.getElementById(id);
 
 let memories = [];
-let activeType = null;
-let activeTag = null;
-let activeSource = null;
+let view = 'memories';
+const filters = { type: null, source: null, tag: null };
+const FILTER_VALUES = {
+  type: m => [m.memory_type],
+  source: m => m.source ? [m.source] : [],
+  tag: m => m.tags,
+};
+const MAX_TAGS = 40;
+
 let host = window.location.origin;
 const REDIRECT_URI = `${host}/ui`;
 const TOKENS = 'engram_tokens';  // localStorage: {client_id, access_token, refresh_token}
@@ -405,27 +210,25 @@ async function apiFetch(path, method = 'GET') {
   return res;
 }
 
-function showView(view) {
-  document.getElementById('login').style.display = view === 'login' ? '' : 'none';
-  document.getElementById('app').style.display = view === 'app' ? '' : 'none';
+function showLogin(error = '') {
+  $('login-error').textContent = error;
+  $('login').hidden = false;
+  $('app').hidden = true;
 }
 
 async function load() {
   try {
     const res = await apiFetch('/api/memories');
-    if (!res) {
-      showView('login');
-      return;
-    }
+    if (!res) return showLogin();
     if (!res.ok) throw new Error(`Error ${res.status}`);
 
     memories = await res.json();
     memories.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
-    showView('app');
+    $('login').hidden = true;
+    $('app').hidden = false;
     render();
   } catch (e) {
-    document.getElementById('login-error').textContent = e.message;
-    showView('login');
+    showLogin(e.message);
   }
 }
 
@@ -436,158 +239,204 @@ async function load() {
     try {
       await finishLogin(params);
     } catch (e) {
-      document.getElementById('login-error').textContent = e.message;
-      return;
+      return showLogin(e.message);
     }
   }
   await load();
 })();
 
-function render() {
-  const search = document.getElementById('search').value.toLowerCase();
+// ── Memories ───────────────────────────────────────────────────────────────
 
-  const tagBase = memories.filter(m => {
-    if (activeType && m.memory_type !== activeType) return false;
-    if (activeSource && m.source !== activeSource) return false;
-    if (search && !m.content.toLowerCase().includes(search) &&
-        !m.tags.some(t => t.includes(search))) return false;
-    return true;
-  });
-  const filtered = activeTag ? tagBase.filter(m => m.tags.includes(activeTag)) : tagBase;
+/** Memories that match the search and every filter. `except` skips one filter, to count its other options. */
+function matching(except) {
+  const search = $('search').value.trim().toLowerCase();
+  return memories.filter(m =>
+    Object.keys(filters).every(f => f === except || !filters[f] || FILTER_VALUES[f](m).includes(filters[f])) &&
+    (!search || m.content.toLowerCase().includes(search) || m.tags.some(t => t.toLowerCase().includes(search))));
+}
 
-  document.getElementById('stats').textContent = `${filtered.length} / ${memories.length}`;
+/** [value, count] pairs for one filter, most used first. The active value stays listed even at zero. */
+function options(filter) {
+  const counts = new Map();
+  matching(filter).forEach(m => FILTER_VALUES[filter](m).forEach(v => counts.set(v, (counts.get(v) || 0) + 1)));
+  const active = filters[filter];
+  if (active && !counts.has(active)) counts.set(active, 0);
+  const sorted = [...counts].sort((a, b) => b[1] - a[1]);
+  return filter === 'tag' ? sorted.filter(([v], i) => i < MAX_TAGS || v === active) : sorted;
+}
 
-  const types = {};
-  memories.forEach(m => types[m.memory_type] = (types[m.memory_type] || 0) + 1);
-  document.getElementById('type-tabs').innerHTML =
-    `<button class="type-tab ${!activeType ? 'active' : ''}" style="--color:#888" onclick="setType(null)">
-      <span class="dot"></span>All ${memories.length}
-    </button>` +
-    Object.entries(types)
-      .sort((a, b) => b[1] - a[1])
-      .map(([t, c]) =>
-        `<button class="type-tab ${activeType === t ? 'active' : ''}" style="--color:${TYPE_COLORS[t] || '#6b7280'}" onclick="setType(${jsArg(t)})">
-          <span class="dot"></span>${esc(t)} ${c}
-        </button>`
-      ).join('');
+function filterButton(filter, value, count) {
+  return `<button data-filter="${filter}" data-value="${esc(value)}" aria-pressed="${filters[filter] === value}">` +
+    (count === undefined ? esc(value) : `<span>${esc(value)}</span><small>${count}</small>`) + '</button>';
+}
 
-  const filteredTagCounts = {};
-  tagBase.forEach(m => m.tags.forEach(t => filteredTagCounts[t] = (filteredTagCounts[t] || 0) + 1));
-  const sortedTags = Object.entries(filteredTagCounts).sort((a, b) => b[1] - a[1]).slice(0, 40);
-  document.getElementById('tags-bar').innerHTML = sortedTags.map(([t, c]) =>
-    `<span class="tag ${activeTag === t ? 'active' : ''}" onclick="setTag(${jsArg(t)})">${esc(t)}<span class="count">${c}</span></span>`
-  ).join('');
+function renderNav() {
+  const viewButton = (name, label, count = '') =>
+    `<button data-view="${name}"${view === name ? ' aria-current="page"' : ''}><span>${label}</span><small>${count}</small></button>`;
+  const group = (filter, label) => {
+    const items = options(filter);
+    return items.length ? `<h2>${label}</h2>` + items.map(([v, c]) => filterButton(filter, v, c)).join('') : '';
+  };
+  $('nav').innerHTML = viewButton('memories', 'Memories', memories.length) + viewButton('apps', 'Connected apps') +
+    (view === 'memories' ? group('type', 'Type') + group('source', 'Saved by') + group('tag', 'Tags') : '');
+}
 
-  if (filtered.length === 0) {
-    document.getElementById('grid').innerHTML = '<div class="empty">No memories match</div>';
-    return;
-  }
-
-  document.getElementById('grid').innerHTML = filtered.map(m => `
-    <div class="card">
-      <div class="card-type" style="color:${TYPE_COLORS[m.memory_type] || '#6b7280'}">${esc(m.memory_type)}</div>
-      <div class="card-content">${esc(m.content)}</div>
-      <div class="card-meta">
-        <span class="card-id">#${esc(String(m.id))}</span>
-        ${m.tags.map(t => `<span class="card-tag" onclick="setTag(${jsArg(t)})">${esc(t)}</span>`).join('')}
-        <span class="card-source ${activeSource === m.source ? 'active' : ''}" onclick="setSource(${jsArg(m.source)})">${esc(m.source)}</span>
-        <span class="card-date">${esc(m.valid_at || '')}</span>
-      </div>
+function memoryRow(m) {
+  const saved = (m.created_at || '').slice(0, 10);
+  const since = m.valid_at && m.valid_at.slice(0, 10) !== saved ? `<span>true since ${esc(day(m.valid_at))}</span>` : '';
+  return `<article class="memory">
+    <p>${esc(m.content)}</p>
+    <div class="meta">
+      <span>#${esc(m.id)}</span>
+      ${filterButton('type', m.memory_type)}
+      ${m.tags.map(t => filterButton('tag', t)).join('')}
+      ${m.source ? `<span>by ${filterButton('source', m.source)}</span>` : ''}
+      ${since}
+      <span class="date">${esc(day(saved))}</span>
     </div>
-  `).join('');
+  </article>`;
 }
 
-function showTab(tab) {
-  document.getElementById('memories-view').style.display = tab === 'memories' ? '' : 'none';
-  document.getElementById('apps-view').style.display = tab === 'apps' ? '' : 'none';
-  document.getElementById('tab-memories').classList.toggle('active', tab === 'memories');
-  document.getElementById('tab-apps').classList.toggle('active', tab === 'apps');
-  if (tab === 'apps') loadApps();
-  else render();
+function render() {
+  const focused = document.activeElement?.closest('[data-filter], [data-view]');
+  const focusedPath = focused && [focused.closest('nav') ? 'nav' : 'main', { ...focused.dataset }];
+  renderNav();
+
+  const shown = matching();
+  const active = Object.values(filters).filter(Boolean);
+  const narrowed = active.length > 0 || $('search').value.trim() !== '';
+  $('summary').innerHTML = narrowed
+    ? `<span>${shown.length} of ${memories.length}${active.length ? ` in ${esc(active.join(', '))}` : ''}</span>
+       <button class="quiet" data-clear>Clear</button>`
+    : memories.length ? `<span>${memories.length} ${memories.length === 1 ? 'memory' : 'memories'}, newest first</span>` : '';
+
+  let month = '';
+  $('list').innerHTML = shown.map(m => {
+    const next = monthOf(m.created_at);
+    const heading = next === month ? '' : `<h2 class="month">${esc(next)}</h2>`;
+    month = next;
+    return heading + memoryRow(m);
+  }).join('') || `<p class="empty">${memories.length
+    ? 'No memories match.'
+    : 'Nothing saved yet. Connect an AI tool and ask it to remember something.'}</p>`;
+
+  // The buttons were rebuilt, so put keyboard focus back on the same one.
+  if (focusedPath) {
+    const [root, data] = focusedPath;
+    [...document.querySelectorAll(`${root} [data-filter], ${root} [data-view]`)]
+      .find(b => b.dataset.filter === data.filter && b.dataset.value === data.value && b.dataset.view === data.view)
+      ?.focus({ preventScroll: true });
+  }
 }
 
-function ago(ms) {
-  if (!ms) return 'never';
-  const s = Math.round((Date.now() - ms) / 1000);
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-  return `${Math.round(s / 86400)} days ago`;
+function setFilter(filter, value) {
+  filters[filter] = filters[filter] === value ? null : value;
+  render();
+  document.querySelector('main').scrollTop = 0;
 }
 
-function day(ms) {
-  return ms ? new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+function clearFilters() {
+  Object.keys(filters).forEach(f => filters[f] = null);
+  $('search').value = '';
+  render();
+  $('search').focus();
+}
+
+// ── Connected apps ─────────────────────────────────────────────────────────
+
+function showView(name) {
+  view = name;
+  $('memories-view').hidden = $('search').hidden = name !== 'memories';
+  $('apps-view').hidden = $('apps-title').hidden = name !== 'apps';
+  document.querySelector('main').scrollTop = 0;
+  render();
+  if (name === 'apps') loadApps();
 }
 
 async function loadApps() {
-  const view = document.getElementById('apps-view');
-  view.innerHTML = '<div class="apps-note">Loading...</div>';
+  const box = $('apps-view');
+  if (!box.innerHTML) box.innerHTML = '<p class="note">Loading…</p>';
   const res = await apiFetch('/api/grants');
-  if (!res) { showView('login'); return; }
-  if (!res.ok) { view.innerHTML = `<div class="apps-note">Error ${res.status}</div>`; return; }
+  if (!res) return showLogin();
+  if (!res.ok) { box.innerHTML = `<p class="note">Could not load the apps (error ${res.status}).</p>`; return; }
   const grants = await res.json();
-  document.getElementById('stats').textContent = `${grants.length} connected`;
-  view.innerHTML =
-    `<div class="apps-note">Each row is one approval you gave with your passkey. Revoke removes its tokens at once.
-      Last used counts requests since this list started tracking.</div>` +
-    (grants.length ? grants.map(g => `
-      <div class="app-row">
-        <div class="app-main">
-          <div class="app-name">${esc(g.clientName || 'Unnamed client')}${g.isCurrent ? '<span class="app-badge">this browser</span>' : ''}</div>
-          <div class="app-meta">
-            Last used ${esc(ago(g.lastUsed))} · ${esc(String(g.requests))} requests · approved ${esc(day(g.createdAt))}<br>
-            Callback <code>${esc(g.redirectHost || 'unknown')}</code> · client <code>${esc(g.clientId)}</code>
+  box.innerHTML = grants.length
+    ? '<p class="note">Each row is one approval you gave with your passkey. Revoking it logs that app out at once.</p>' +
+      grants.map(g => {
+        const name = g.clientName || 'Unnamed app';
+        return `<div class="app">
+          <div>
+            <b>${esc(name)}${g.isCurrent ? '<small>this browser</small>' : ''}</b>
+            <p>${g.lastUsed ? `Last used ${ago(g.lastUsed)}, ${g.requests.toLocaleString()} ${g.requests === 1 ? 'request' : 'requests'}` : 'Not used yet'}</p>
+            <p>Approved ${esc(day(g.createdAt))}. Returns to ${esc(g.redirectHost || 'an unknown address')}. Client ${esc(g.clientId)}</p>
           </div>
-        </div>
-        <button class="revoke" onclick="revokeGrant(${jsArg(g.id)}, ${jsArg(g.clientName || 'this app')}, ${g.isCurrent})">Revoke</button>
-      </div>`).join('') : '<div class="apps-note">No connected apps.</div>');
+          <button class="danger" data-revoke="${esc(g.id)}" data-name="${esc(name)}"${g.isCurrent ? ' data-current' : ''} aria-label="Revoke ${esc(name)}">Revoke</button>
+        </div>`;
+      }).join('')
+    : '<p class="note">No connected apps.</p>';
 }
 
 async function revokeGrant(id, name, isCurrent) {
   const note = isCurrent ? ' This logs out this browser.' : '';
   if (!confirm(`Revoke access for ${name}?${note}`)) return;
   const res = await apiFetch(`/api/grants/${encodeURIComponent(id)}`, 'DELETE');
-  if (isCurrent) { localStorage.removeItem(TOKENS); showView('login'); return; }
   if (res && !res.ok) alert(`Revoke failed (${res.status})`);
+  else if (isCurrent) { localStorage.removeItem(TOKENS); return showLogin(); }
   loadApps();
 }
 
-let _debounceTimer;
-function debouncedRender() {
-  clearTimeout(_debounceTimer);
-  _debounceTimer = setTimeout(render, 150);
+// ── Events and formatting ──────────────────────────────────────────────────
+
+function setMenu(open) {
+  $('app').classList.toggle('menu', open);
+  $('menu').setAttribute('aria-expanded', open);
 }
 
-function setType(t) {
-  activeType = activeType === t ? null : t;
-  render();
+$('app').addEventListener('click', e => {
+  if (e.target.id === 'shade') return setMenu(false);
+  const button = e.target.closest('button');
+  if (!button) return;
+  const { filter, value, view: name, revoke } = button.dataset;
+  if (button.id === 'menu') return setMenu(true);
+  if (button.closest('nav')) setMenu(false);
+  if (filter) setFilter(filter, value);
+  else if (name) showView(name);
+  else if (revoke) revokeGrant(revoke, button.dataset.name, 'current' in button.dataset);
+  else if ('clear' in button.dataset) clearFilters();
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+let searchTimer;
+$('search').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(render, 150);
+});
+
+function ago(ms) {
+  const s = Math.round((Date.now() - ms) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  const days = Math.round(s / 86400);
+  return days === 1 ? 'yesterday' : `${days} days ago`;
 }
 
-function setTag(t) {
-  activeTag = activeTag === t ? null : t;
-  render();
+/** A short date from milliseconds or an ISO date. Text that is not a date comes back as it is. */
+function day(value) {
+  // A bare date is midnight UTC, so read it as local time to keep the same day.
+  const date = new Date(/^\d{4}-\d\d-\d\d$/.test(value) ? `${value}T00:00` : value);
+  return isNaN(date) ? String(value) : date.toLocaleDateString(undefined, { dateStyle: 'medium' });
 }
 
-function setSource(s) {
-  activeSource = activeSource === s ? null : s;
-  render();
+function monthOf(iso) {
+  const date = new Date(`${(iso || '').slice(0, 7)}-01T00:00`);
+  return isNaN(date) ? 'No date' : date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 }
 
+/** Escapes text for HTML content and for double-quoted attributes. */
 function esc(s) {
-  const d = document.createElement('div');
-  d.textContent = s;
-  return d.innerHTML;
-}
-
-function escAttr(s) {
-  return s.replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
-// A JS string literal safe inside an onclick="..." attribute. The browser HTML-decodes the attribute
-// before running it, so HTML escaping alone lets a tag like  ');alert(1);('  break out of the quotes.
-// JSON.stringify escapes quotes and backslashes for JS, then escAttr escapes for HTML.
-function jsArg(s) {
-  return escAttr(JSON.stringify(String(s ?? '')));
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 </script>
 </body>

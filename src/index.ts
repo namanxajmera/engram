@@ -1,6 +1,7 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler, hostHeaderValidationResponse } from "@modelcontextprotocol/server";
 
+import { TOKENS } from "./auth/pages";
 import { handleAuthRoutes } from "./auth/routes";
 import { createMcpServer } from "./mcp";
 import { ownerAuth } from "./auth/owner";
@@ -40,7 +41,7 @@ const defaultHandler = {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") return Response.json({ status: "ok" });
     if (request.method === "GET" && url.pathname === "/ui") {
-      return new Response(ui, {
+      return new Response(ui.replace("/*TOKENS*/", TOKENS), {
         headers: { "Content-Type": "text/html; charset=utf-8", "X-Frame-Options": "DENY", "Cache-Control": "no-store" },
       });
     }
